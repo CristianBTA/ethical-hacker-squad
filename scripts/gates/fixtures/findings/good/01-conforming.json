@@ -20,6 +20,21 @@
       "not_read": [
         "migrations/"
       ]
+    },
+    "unaided_pass": {
+      "candidates": [
+        "invoice endpoint returns other tenants' rows",
+        "the migration folder runs raw SQL built from a variable"
+      ],
+      "reported": [
+        "invoice endpoint returns other tenants' rows"
+      ],
+      "dropped": [
+        {
+          "label": "the migration folder runs raw SQL built from a variable",
+          "reason": "the variable is a table name from a hardcoded list in the same file, and migrations never run with request data; the second reading overturned the first"
+        }
+      ]
     }
   },
   "findings": [
@@ -59,7 +74,8 @@
           "answer": "DOES_NOT_HOLD"
         }
       ],
-      "limits": "Only the invoice routes were traced; the reporting module was not read."
+      "limits": "Only the invoice routes were traced; the reporting module was not read.",
+      "unaided_label": "invoice endpoint returns other tenants' rows"
     },
     {
       "id": "F-002",
