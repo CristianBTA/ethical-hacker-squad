@@ -165,6 +165,45 @@
           "answer": "DOES_NOT_HOLD"
         }
       ]
+    },
+    {
+      "id": "F-004",
+      "title": "Object-level authorization missing on the invoice endpoint",
+      "procedure": "WEB-04",
+      "status": "confirmed",
+      "severity": "high",
+      "confidence": "high",
+      "location": {
+        "path": "migrations-legacy/0001_baseline.sql",
+        "line": 3,
+        "component": "invoices"
+      },
+      "evidence": "GET /api/invoices/4711 with the session of user 9 returns the invoice of user 3. Body redacted: [REDACTED:pii].",
+      "impact": "Any authenticated user reads any other tenant's invoices, including amounts and billing addresses.",
+      "preconditions": "A valid session on any account.",
+      "recommendation": "Scope the queryset to request.user at the repository layer, and add the regression test that fails without it.",
+      "traceability": [
+        "CWE-639",
+        "API1:2023",
+        "A01:2025",
+        "ASVS 5.0 V8"
+      ],
+      "triage": [
+        {
+          "rule": "FP-01",
+          "answer": "DOES_NOT_HOLD"
+        },
+        {
+          "rule": "FP-05",
+          "answer": "DOES_NOT_HOLD"
+        },
+        {
+          "rule": "FP-07",
+          "answer": "DOES_NOT_HOLD"
+        }
+      ],
+      "limits": "Only the invoice routes were traced; the reporting module was not read.",
+      "unaided_label": "invoice endpoint returns other tenants' rows"
     }
   ],
   "ruled_out": [
