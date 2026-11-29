@@ -21,6 +21,8 @@ Changes from an adversarial review of the whole repository (2026-10-15), whose v
 - **`scripts/ehs install`** (#133) installs nothing without a target, installs the plugin through `claude plugin` with `--claude`, and never deletes a real directory.
 - **Validator paths** (#135) resolve from the plugin root, not from the audited repository; a session started inside the target is named as such, with how to start clean.
 - **Issue #17** (#138): package installs in workflows carry `--ignore-scripts`, enforced by `gate-workflow-hardening.sh`.
+- **The required `gates` check failed on every pull request once the runners moved to Python 3.14 and bash 5** (#149): the P-06 reproduction probe read the runtime's `data` tar filter as the code refusing the entry, and a governance test meant to remove only `jq` removed `dirname` too. With a newer pinned CLI (#147, which closes two high advisories) `gate-plugin-version.sh` counted the CLI's plugin-directory and inventory sections as warnings; it now counts a bullet only inside a manifest warning or error section.
+- **Assertions in the debt battery** (#151) read here-strings instead of pipes into `grep -q`.
 
 ### Added
 
@@ -30,6 +32,7 @@ Changes from an adversarial review of the whole repository (2026-10-15), whose v
 - **`evals/`** (#131): `claude plugin eval` cases that score the installed product against the model alone and against `/security-review`, on a synthetic app with nine planted defects.
 - **`scripts/ehs prescan`, `compare` and `cost`** (#136): deterministic leads keyed to procedures, findings matched across runs with expiring suppressions, and the tokens a session spent per agent.
 - **A pull-request mode** (#137): `docs/github-action.md` and a workflow to copy.
+- **`scripts/ehs debt`** (#148): deterministic probes for the security debt AI-assisted apps leave most often, a ledger in the target (`.ehs/debt.json`: open, closed, regression_detected, and "could not check" kept apart from "nothing seen"), and a scope guard enforced in code — local targets only, secrets and rows never printed, the one network probe behind an ownership attestation. Kept probe by probe on a precision bar fixed before measuring; `docs/vibe-debt-next-step.md` §9 has the three rounds, every discard and what it misses, and `docs/acceptable-use.md` what is enforced and what is not. Measured afterwards (#150): the report does not measurably help a model close the debt (35/43 alone, 36/43 with it).
 
 ### Changed
 
