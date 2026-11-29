@@ -40,8 +40,8 @@ ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 # because a paraphrase is how a mirror stops being one.
 STEPS=(
   "./scripts/gates/run-all.sh --list"
-  "./scripts/gates/run-all.sh --set pull_request --skip 'gate-actions-lint.sh'"
   "./scripts/run-batteries.sh"
+  "./scripts/gates/run-all.sh --set pull_request --skip 'gate-actions-lint.sh'"
   'bash scripts/dist/build.sh "$RUNNER_TEMP/dist"'
 )
 # Two things the workflow gives those strings that are not in the strings. The

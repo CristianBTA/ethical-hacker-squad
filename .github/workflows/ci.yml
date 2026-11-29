@@ -93,6 +93,29 @@ jobs:
       - name: Gate inventory
         run: ./scripts/gates/run-all.sh --list
 
+      # The rule - anything named `*.selftest.sh` is a battery and gets run,
+      # wherever it lives - used to be written HERE, inline. That made it
+      # unreproducible on a laptop: locally the only battery runner walked
+      # scripts/gates/ and nothing else, so scripts/bench/'s batteries ran in CI
+      # and nowhere a maintainer could see. The rule now lives in one file that
+      # both call, and that file has its own battery.
+      #
+      # This runs BEFORE the gates, and that order is load-bearing. Five of these
+      # batteries are also what `gate-declared-case-counts` has to run to check
+      # the case counts the requirements table declares, so the job used to run
+      # them twice: 59.3 s of duplicated work, median of 3, spread 2%. Going
+      # first, this step leaves their tallies in EHS_TALLY_LEDGER and the gate
+      # reads them instead - measured 40.4 s -> 3.9 s, ranges apart. A missing
+      # or stale ledger costs exactly what it cost before: the battery runs.
+      #
+      # On a pull request only the batteries of the gates that block it run
+      # (EHS_GATE_SET, scripts/gates/data/gate-sets.json); the rest run weekly.
+      - name: Prove the gates in the negative
+        run: ./scripts/run-batteries.sh
+        env:
+          EHS_GATE_SET: pull_request
+          EHS_TALLY_LEDGER: ${{ runner.temp }}/tally-ledger.txt
+
       # Only the gates whose failure would reach a user who installs the plugin
       # block a pull request: scripts/gates/data/gate-sets.json, `pull_request`.
       # The rest - the bench, the governance files, the documents that describe
@@ -100,17 +123,8 @@ jobs:
       # candidate in release.yml. Nothing stopped running; it stopped blocking.
       - name: Run the gates that block a pull request
         run: ./scripts/gates/run-all.sh --set pull_request --skip 'gate-actions-lint.sh'
-
-      # The rule - anything named `*.selftest.sh` is a battery and gets run,
-      # wherever it lives - used to be written HERE, inline. That made it
-      # unreproducible on a laptop: locally the only battery runner walked
-      # scripts/gates/ and nothing else, so scripts/bench/'s batteries ran in CI
-      # and nowhere a maintainer could see. The rule now lives in one file that
-      # both call, and that file has its own battery.
-      - name: Prove the gates in the negative
         env:
-          EHS_GATE_SET: pull_request
-        run: ./scripts/run-batteries.sh
+          EHS_TALLY_LEDGER: ${{ runner.temp }}/tally-ledger.txt
 
       # What users receive is the `dist` branch, built from
       # scripts/dist/manifest.txt by dist.yml after a merge. Building it here

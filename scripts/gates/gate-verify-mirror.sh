@@ -95,7 +95,12 @@ else
     exit "$GATE_UNMEASURABLE"
   fi
   gate_info "self-test: $(grep -cE '^  (PASS|ok)' "$TMP/selftest.log" || true) cases green"
-  [ "$ONLY_SELFTEST" = "1" ] && exit "$GATE_OK"
+  if [ "$ONLY_SELFTEST" = "1" ]; then
+    # --self-test IS the sibling battery; say its tally in the form the case
+    # count gate reads, so this entry cannot fall to nothing unnoticed.
+    grep -E '^[0-9]+ passed, [0-9]+ failed' "$TMP/selftest.log" | tail -1
+    exit "$GATE_OK"
+  fi
 fi
 
 # --- the real comparison -----------------------------------------------------
