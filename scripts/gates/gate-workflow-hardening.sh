@@ -18,7 +18,10 @@
 #      arrives from forks) reads the `secrets` context - in any of its three
 #      forms: `secrets.X`, `secrets['X']` and `toJSON(secrets)` - nor uses
 #      `secrets: inherit`.
-#   5. That a job installing its own Python with `actions/setup-python` also
+#   5. That no step installs packages with their lifecycle scripts: every
+#      `npm|pnpm|yarn|bun install|i|ci|add` carries `--ignore-scripts`, and no
+#      `npm install -g` resolves a version tag at run time (issue #17).
+#   6. That a job installing its own Python with `actions/setup-python` also
 #      installs the packages it will need. The runner image ships a `python3`
 #      carrying distribution packages - PyYAML among them; setup-python puts a
 #      CLEAN interpreter first on PATH and everything that relied on those
