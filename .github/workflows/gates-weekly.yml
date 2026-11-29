@@ -37,8 +37,14 @@ jobs:
           persist-credentials: false
           fetch-depth: 0
 
-      - name: The gates that do not block a pull request
-        run: ./scripts/gates/run-all.sh --set weekly --skip 'gate-actions-lint.sh'
-
+      # Batteries first: they leave their tallies in EHS_TALLY_LEDGER and
+      # gate-declared-case-counts reads them instead of running them again.
       - name: Every battery
         run: ./scripts/run-batteries.sh
+        env:
+          EHS_TALLY_LEDGER: ${{ runner.temp }}/tally-ledger.txt
+
+      - name: The gates that do not block a pull request
+        run: ./scripts/gates/run-all.sh --set weekly --skip 'gate-actions-lint.sh'
+        env:
+          EHS_TALLY_LEDGER: ${{ runner.temp }}/tally-ledger.txt
