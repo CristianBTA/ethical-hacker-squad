@@ -128,4 +128,23 @@ No, not by the bar written before the run. Pre-registered: the nine defective pr
 
 The bar was +5 points of closure at no more breakage and at most 1.2x the cost. The ledger arm is +2.3 points, one defect, inside the noise of nine single runs. **The result is that the report did not measurably help a frontier model fix this debt**, which agrees with what this project measured for detection: the model does most of it alone. What the probes add is what the model does not keep: a deterministic record across commits, `regression_detected` when a closed item returns, and output that is the same on every run at no model cost. Nothing in the plugin feeds the report to the model, so nothing had to be withdrawn; the README makes no claim about closing.
 
-Not measured: more runs per arm, a smaller model (where the corpus was once measured as harmful, then neutral), and whether the ledger catches regressions a model reintroduces later. The runs, diffs, blind packages, verdicts and the X/Y mapping are kept outside the repository with the other corpora.
+### A smaller model, a second run, and regressions (measured 2026-11-29)
+
+Pre-registered before any run, same design and same bar as above; two blind judges per round, 3 disagreements in 172 labels.
+
+| round | arm | closed | closed or partial | diffs that broke something | cost (list) |
+|---|---|---|---|---|---|
+| Haiku | model alone | 34/43 (79.1 %) | 36 | 1 of 9 | USD 0.12 |
+| Haiku | model + ledger | 37/43 (86.0 %) | 39 | 1 of 9 | USD 0.17 (1.45x) |
+| Sonnet, second run | model alone | 34/43 (79.1 %) | 39 | 0 of 9 | USD 1.17 |
+| Sonnet, second run | model + ledger | 35/43 (81.4 %) | 40 | 1 of 9 | USD 1.36 (1.17x) |
+
+Neither round clears the bar, for different reasons, and both are stated rather than softened. **On Haiku the report is worth +7.0 points of closure, which clears the +5, and fails on cost: 1.45x against a ceiling of 1.2x** (five cents in absolute terms, on nine runs). On Sonnet the second run repeats the first: +2.3 points, one defect, and this time the ledger arm's diff is the one a judge called broken. Pooled over both Sonnet runs it is 69/86 against 71/86. The direction is the same in all three rounds and the size is consistent with what this project found for detection: the smaller the model, the more a deterministic report adds. It is not shown at the bar that was set, and nine products with one run each cannot separate +7 from noise.
+
+Two things neither arm did in any round: fix the planted defects in `.mcp.json` and `.claude/settings.json` (three per round left open by both), and remove an already-committed `.env` rather than adding it to `.gitignore`.
+
+**Regression detection, deterministic.** For each product: ledger on the original, swap in the model's fixed tree and rescan, swap the original back and rescan. The second scan closed 28 items; the third reported all 28 as `regression_detected`. The pre-registered criterion also said no item may remain `closed` after the third scan, and two do, so by its letter the criterion fails: both are findings that exist only in the fixed tree (the fix's own legacy-hash migration path, flagged by DEBT-04), correctly closed when that tree was swapped out. The criterion did not foresee a fix introducing a finding; the ledger's behaviour on it is right, and it is also a reminder that `closed` on a probe is not "fixed well".
+
+Not measured: enough runs per cell to put an interval on any of these numbers, and regressions a model reintroduces over real commits rather than a swapped tree.
+
+The runs, diffs, blind packages, verdicts and X/Y mappings of every round are kept outside the repository with the corpora.
