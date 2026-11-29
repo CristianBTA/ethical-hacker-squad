@@ -63,6 +63,16 @@ trap 'rm -rf "$WORK"' EXIT
 
 check "the CLI lists the procedures" env -u PYTHONPATH bash scripts/ehs list
 check "the CLI shows one procedure alone" env -u PYTHONPATH bash scripts/ehs show WEB-04
+# `scripts/ehs debt` hands over to scripts/debt/ehs_debt.py. The manifest shipped the launcher and
+# not the tool for one draft of this file, and nothing here would have noticed: the README the user
+# reads advertises the command, and the installed plugin answered "No such file".
+mkdir -p "$WORK/app"; printf 'print("hello")\n' > "$WORK/app/main.py"
+check "the debt probes run over a local tree" env -u PYTHONPATH bash scripts/ehs debt scan "$WORK/app"
+# rc 2 alone proves nothing here: python exits 2 as well when the tool file is missing.
+check "the debt scope guard refuses a remote target, and says so" \
+  bash -c "out=\$(env -u PYTHONPATH bash scripts/ehs debt scan https://example.org/r.git 2>&1); [ \$? -eq 2 ] && grep -q REFUSED <<<\"\$out\""
+check "the acceptable-use policy the refusal points at is shipped" test -s docs/acceptable-use.md
+
 guard_input='{"tool_name":"Bash","tool_input":{"command":"git commit -am x"},"agent_type":"ethical-hacker-squad:ehs-web-api"}'
 check "the shell guard refuses a commit from an auditor" \
   bash -c "printf '%s' '$guard_input' | bash scripts/hooks/auditor-shell-guard.sh; [ \$? -eq 2 ]"

@@ -19,6 +19,7 @@
   ],
   "$comment_batteries": "Batteries outside scripts/gates/ that prove what users run: the CLI and the shell guard. A gate's own battery follows the gate's set.",
   "pull_request_batteries": [
+    "scripts/debt/debt.selftest.sh",
     "scripts/ehs.selftest.sh",
     "scripts/hooks/auditor-shell-guard.selftest.sh",
     "scripts/run-batteries.selftest.sh"

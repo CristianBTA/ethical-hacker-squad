@@ -10,6 +10,8 @@ agents
 hooks
 scripts/ehs
 scripts/ehs.py
+scripts/debt/ehs_debt.py
+scripts/debt/ehs-debt
 scripts/meter/packs.json
 scripts/hooks/auditor-shell-guard.sh
 scripts/gates/gate-report-contract.sh
@@ -21,5 +23,7 @@ scripts/gates/data/secret-formats.txt
 scripts/gates/data/identifier-families.json
 scripts/gates/fixtures/report/good
 README.md
+docs/acceptable-use.md
+docs/vibe-debt-next-step.md
 LICENSE
 NOTICE.md
