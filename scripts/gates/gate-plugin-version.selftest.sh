@@ -177,7 +177,7 @@ echo "-- could not measure (never a pass)"
 d="$TMP/no-validator"; mkdir -p "$d"; build_repo "$d" ""
 G "$d" checkout -q -b feat/change; m_served "$d"; G "$d" add -A; G "$d" commit -qm change
 rc=0; out="$(EHS_REPO_ROOT="$d" EHS_CHANNEL=latest EHS_BASE_REF=main EHS_PLUGIN_VALIDATOR="$TMP/bin/absent" bash "$GATE" 2>&1)" || rc=$?
-if [ "$rc" -eq 2 ] && printf '%s' "$out" | grep -qi "is not in PATH"; then
+if [ "$rc" -eq 2 ] && grep -qi "is not in PATH" <<<"$out"; then
   printf 'ok       %-38s rc=2\n' validator-missing; pass=$((pass+1))
 else printf 'FAILED   %-38s rc=%s (wanted 2)\n' validator-missing "$rc"
      printf '%s\n' "$out" | sed 's/^/         /' | tail -8; fail=$((fail+1)); fi

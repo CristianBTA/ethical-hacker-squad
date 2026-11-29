@@ -287,12 +287,12 @@ p.write_text(p.read_text()+chr(10)+chr(10).join([
 case_run a-file-count-in-digits-is-read-as-a-number 0 "every declared number" '
 import os,pathlib
 p=pathlib.Path(os.environ["EHS_WORK"])/"README.md"
-p.write_text(p.read_text()+chr(10)+"The corpus is stored across 20 files."+chr(10))'
+p.write_text(p.read_text()+chr(10)+"The corpus is stored across 22 files."+chr(10))'
 
-case_run a-file-count-in-digits-that-is-wrong-is-caught 1 "there are 20" '
+case_run a-file-count-in-digits-that-is-wrong-is-caught 1 "there are 22" '
 import os,pathlib
 p=pathlib.Path(os.environ["EHS_WORK"])/"README.md"
-p.write_text(p.read_text()+chr(10)+"The corpus is stored across 19 files."+chr(10))'
+p.write_text(p.read_text()+chr(10)+"The corpus is stored across 21 files."+chr(10))'
 
 echo
 echo "Summary: $pass passed, $fail failed"

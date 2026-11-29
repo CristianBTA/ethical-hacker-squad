@@ -16,11 +16,11 @@ Every other gate — the evaluation bench, the governance files, the census and 
 
 | Requirement | Status | Implementation |
 |---|---|---|
-| `G1` manifest and structure | running | `gate-plugin-integrity.sh` + self-test (22 cases), `gate-plugin-version.sh` + self-test (13 cases) |
-| `G1b` audit-only posture | running | `gate-agent-tools.sh` + self-test (29 cases) |
+| `G1` manifest and structure | running | `gate-plugin-integrity.sh` + self-test (38 cases), `gate-plugin-version.sh` + self-test (19 cases) |
+| `G1b` audit-only posture | running | `gate-agent-tools.sh` + self-test (32 cases) |
 | `G2` internal links | running | `gate-plugin-integrity.sh` (link resolution) · `gate-corpus-contract.sh` (routing to pack sections, and every pack file and section reachable from some route) |
 | `G3` context budget | running | `gate-plugin-integrity.sh` (bytes, the authority) |
-| `G3b` declared counts | running | `gate-corpus-contract.sh` + self-test (30 cases) |
+| `G3b` declared counts | running | `gate-corpus-contract.sh` + self-test (34 cases) |
 | `G4` every item cited | running | `gate-corpus-contract.sh` (six fields, identifier families, no identifier written as prose) |
 | `G5` licence hygiene | running | `gate-licence-hygiene.sh` + self-test (13 cases) |
 | `G6` secret scanning | running | `gate-secret-scan.sh` + self-test (12 cases) |
@@ -43,7 +43,7 @@ Every other gate — the evaluation bench, the governance files, the census and 
 | negative evidence | running | `gate-negative-evidence.sh` + self-test (4 cases) + --self-test (10 cases) |
 | benign control | running | `gate-benign-control.sh` + self-test (23 cases) |
 | report contract | running | `gate-report-contract.sh` + inline self-test (17 cases) |
-| workflow hardening | running | `gate-workflow-hardening.sh` + self-test (22 cases), `gate-actions-lint.sh` + self-test (3 cases) |
+| workflow hardening | running | `gate-workflow-hardening.sh` + self-test (25 cases), `gate-actions-lint.sh` + self-test (3 cases) |
 | label taxonomy | running | `gate-labels-taxonomy.sh` + self-test (12 cases) |
 | contract inventory | running | `gate-contract-inventory.sh` + inline self-test (7 cases) |
 | negative proof | running | `gate-negative-proof.sh` + inline self-test (9 cases) |
@@ -51,14 +51,14 @@ Every other gate — the evaluation bench, the governance files, the census and 
 | budgets, and the figure behind each | running | `gate-budget-ledger.sh` + self-test (10 cases) |
 | the alert surface, and what an alert on it means | running | `gate-alert-surface.sh` + self-test (13 cases) |
 | the handover: the deliverable is named on screen when a run ends | running | `gate-handover-contract.sh` + self-test (16 cases) |
-| governance contract | running | `gate-governance-contract.sh` + inline self-test (7 cases) |
+| governance contract | running | `gate-governance-contract.sh` + inline self-test (9 cases) |
 | `A1`/`A2`/`A3` corpus identifiers | running | `gate-corpus-identifiers.sh` + self-test (18 cases) |
 | pooled-batch blinding | running | `gate-bench-blinding.sh` + self-test (13 cases) |
 | an assertion may not hang on a pipe that can die | running | `gate-assertion-pipes.sh` + self-test (17 cases) |
 | governance drift | running in a live repo | `gate-governance-drift.sh` + self-test (6 cases) |
 | every rule in a gate library has a case | running weekly | `gate-coverage-sweep.sh` + `lib/coverage_sweep.py` + self-test (47 cases) · `.github/workflows/coverage-sweep.yml` |
 | the case count this document promises | running | `gate-declared-case-counts.sh` + `lib/declared_case_counts.py` + self-test (51 cases) |
-| verify.sh mirrors the CI gates job | running | `gate-verify-mirror.sh` + self-test (19 cases) |
+| verify.sh mirrors the CI gates job | running | `gate-verify-mirror.sh` + self-test (19 cases) + --self-test (19 cases) |
 
 Run everything locally with **`bash scripts/verify.sh`**, not with `run-all.sh`. The `gates` job of CI runs *two* runners — `scripts/gates/run-all.sh` walks the gates, `scripts/run-batteries.sh` walks every `*.selftest.sh` in the tree — and this line used to name only the first while calling it everything. On 2026-09-02 that produced the failure it predicts: a pull request body reporting "full suite: 34 run, 34 green" while CI went red in that same job, on the other runner, over eighteen cases. Thirty-four was the honest count of one runner and silent about the other. `verify.sh` runs both in CI's order under the same exit-code doctrine, and `gate-verify-mirror.sh` fails if the two lists ever stop matching in either direction.
 

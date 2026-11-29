@@ -79,6 +79,10 @@ ALSO = ["CHANGELOG.md"]
 # to maintain. Measured on 2026-09-07: 1,153 files in 0.24 s, against the ~90 s
 # this gate spends running the self-tests it compares.
 SWEEP_SKIP = {".git", "node_modules", ".venv", "__pycache__"}
+# Released history, moved out of CHANGELOG.md on 2026-10-17. `live_section` already
+# refuses to accuse a released entry of drifting from a present it never described;
+# the file those entries now live in gets the same reading, by name and nothing wider.
+HISTORY = {"docs/changelog-history.md"}
 # The sweep reads bytes in pieces this size, carrying the trailing partial line
 # into the next one. A declaration cannot cross a newline - the fence excludes
 # it - so carrying the partial line loses nothing, and memory is bounded by the
@@ -312,7 +316,7 @@ def sweep(root: pathlib.Path, already: set[str], onfile: set[str]):
         if not q.is_file():
             continue
         rel = q.relative_to(root).as_posix()
-        if rel in already:
+        if rel in already or rel in HISTORY:
             continue
         try:
             with q.open("rb") as fh:
