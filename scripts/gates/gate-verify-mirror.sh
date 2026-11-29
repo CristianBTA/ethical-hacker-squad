@@ -74,7 +74,10 @@ run_core() { # workflow, script, job -> prints findings, returns core rc
     gate_warn "\`$sc --list\` failed; what it runs could not be read: $(head -3 "$TMP/listerr")"
     return "$GATE_UNMEASURABLE"
   fi
-  PYTHONSAFEPATH=1 python3 "$CORE" "$wf" "$steps" "$jb"
+  # Setup steps the mirror declares it does not repeat. A script that knows no
+  # `--setup` prints nothing, which declares nothing.
+  "$sc" --setup >"$steps.setup" 2>/dev/null || : >"$steps.setup"
+  PYTHONSAFEPATH=1 python3 "$CORE" "$wf" "$steps" "$jb" "$steps.setup"
 }
 
 # --- self-test ---------------------------------------------------------------
@@ -108,6 +111,13 @@ if [ "$RC" -eq "$GATE_UNMEASURABLE" ]; then
   exit "$GATE_UNMEASURABLE"
 fi
 
+while IFS='|' read -r _ sname; do
+  [ -n "$sname" ] && gate_info "setup step, declared by verify.sh and not mirrored: $sname"
+done < <(grep '^SETUP|' <<<"$OUT" || true)
+nstale=$(grep -c '^STALE_SETUP|' <<<"$OUT" || true)
+while IFS='|' read -r _ sname; do
+  [ -n "$sname" ] && gate_fail "verify.sh declares the setup step '$sname' and job '$JOB' has no step by that name. An exemption that outlives what it excuses excuses the next thing."
+done < <(grep '^STALE_SETUP|' <<<"$OUT" || true)
 nmiss=$(printf '%s\n' "$OUT" | grep -c '^MISSING_LOCALLY|' || true)
 nextra=$(printf '%s\n' "$OUT" | grep -c '^EXTRA_LOCALLY|' || true)
 norder=$(printf '%s\n' "$OUT" | grep -c '^ORDER|' || true)
@@ -127,7 +137,7 @@ done
 # when it has just named a specific failure it has demonstrated it can fail, and
 # downgrading that to "could not measure" would hide a real finding behind a
 # caveat about the instrument.
-if [ $((nmiss + nextra + norder)) -gt 0 ]; then
+if [ $((nmiss + nextra + norder + nstale)) -gt 0 ]; then
   gate_verdict "$GATE_FAIL" "verify.sh and job '$JOB' do not run the same steps"
   exit "$GATE_FAIL"
 fi

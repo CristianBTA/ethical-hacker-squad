@@ -40,10 +40,30 @@ ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 # because a paraphrase is how a mirror stops being one.
 STEPS=(
   "./scripts/gates/run-all.sh --list"
-  "./scripts/gates/run-all.sh --skip 'gate-actions-lint.sh'"
+  "./scripts/gates/run-all.sh --set pull_request --skip 'gate-actions-lint.sh'"
   "./scripts/run-batteries.sh"
+  'bash scripts/dist/build.sh "$RUNNER_TEMP/dist"'
 )
+# Two things the workflow gives those strings that are not in the strings. The
+# job sets EHS_GATE_SET=pull_request on the batteries step, so the mirror sets
+# it too: without it the same command runs every battery, the weekly ones
+# included, and a local red would be one CI is not obliged to fix. And
+# RUNNER_TEMP exists only on a runner; here it is a directory this run creates
+# and removes, because build.sh refuses a destination that is not empty.
+export EHS_GATE_SET="${EHS_GATE_SET:-pull_request}"
 
+# Steps of the job that prepare the runner and check nothing. They are named
+# here because the mirror gate exempts a step only by declaration, and fails a
+# declaration the job no longer has. Locally the equivalent is to have the
+# pinned CLI on PATH (cd tooling/claude-cli && npm ci --ignore-scripts);
+# without it gate-plugin-version.sh answers 2, which is not a pass.
+SETUP_STEPS=(
+  "Install the Claude Code CLI (from the lock file)"
+)
+if [ "${1:-}" = "--setup" ]; then
+  printf '%s\n' "${SETUP_STEPS[@]}"
+  exit 0
+fi
 if [ "${1:-}" = "--list" ]; then
   printf '%s\n' "${STEPS[@]}"
   exit 0
@@ -58,6 +78,11 @@ if [ $# -gt 0 ]; then
 fi
 
 cd "$ROOT" || exit 2
+if [ -z "${RUNNER_TEMP:-}" ]; then
+  RUNNER_TEMP="$(mktemp -d "${TMPDIR:-/tmp}/ehs-verify-XXXXXX")" || exit 2
+  export RUNNER_TEMP
+  trap 'rm -rf "$RUNNER_TEMP"' EXIT
+fi
 
 worst=0
 declare -a results=()

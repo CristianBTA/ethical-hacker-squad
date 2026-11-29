@@ -78,12 +78,19 @@ def job_block(lines, job_name):
 
 
 def run_steps(block):
-    """Every `run:` in the job, in order. A block scalar becomes one command."""
+    """Every `run:` in the job, in order, as (step name, command).
+
+    A block scalar becomes one command. The name is the nearest `- name:` above
+    the `run:`; it is what a declared setup step is matched by.
+    """
     out = []
     i = 0
+    name = ""
     while i < len(block):
         line = block[i].rstrip("\n")
         stripped = line.strip()
+        if stripped.startswith("- name:"):
+            name = stripped[len("- name:"):].strip().strip("'\"")
         if stripped.startswith("run:"):
             value = stripped[len("run:"):].strip()
             if value in ("|", ">", "|-", ">-", "|+", ">+"):
@@ -95,9 +102,9 @@ def run_steps(block):
                         break
                     body.append(nxt.strip())
                     i += 1
-                out.append("\n".join(x for x in body if x))
+                out.append((name, "\n".join(x for x in body if x)))
                 continue
-            out.append(value)
+            out.append((name, value))
         i += 1
     return out
 
@@ -108,6 +115,7 @@ def main(argv):
         return UNMEASURABLE
     workflow, steps_file = argv[1], argv[2]
     job_name = argv[3] if len(argv) > 3 else "gates"
+    setup_file = argv[4] if len(argv) > 4 else None
 
     try:
         with open(workflow, encoding="utf-8") as fh:
@@ -121,7 +129,26 @@ def main(argv):
         sys.stderr.write("%s\n" % err)
         return UNMEASURABLE
 
-    ci = run_steps(block)
+    named = run_steps(block)
+    # Setup steps: a step that prepares the runner (installing a pinned tool) is
+    # not a check, and a mirror cannot repeat it textually. It is exempt only
+    # when verify.sh DECLARES it by name, and the declaration is held in both
+    # directions: an undeclared step still fails below, and a declared name the
+    # job no longer has fails here, so the list cannot outlive what it excuses.
+    declared = []
+    if setup_file:
+        try:
+            with open(setup_file, encoding="utf-8") as fh:
+                declared = [ln.rstrip("\n") for ln in fh if ln.strip()]
+        except OSError as exc:
+            sys.stderr.write("cannot read the declared setup steps: %s\n" % exc)
+            return UNMEASURABLE
+    names = [n for n, _ in named]
+    stale = [d for d in declared if d not in names]
+    for n in declared:
+        if n in names:
+            print("SETUP|%s" % n)
+    ci = [c for n, c in named if n not in declared]
     if not ci:
         sys.stderr.write("job %r declares no `run:` step; there is nothing to mirror, "
                          "and an empty expectation is not an agreement\n" % job_name)
@@ -139,6 +166,9 @@ def main(argv):
         return UNMEASURABLE
 
     findings = 0
+    for d in stale:
+        print("STALE_SETUP|%s" % d)
+        findings += 1
     for cmd in ci:
         if cmd not in local:
             print("MISSING_LOCALLY|%s" % cmd)

@@ -133,5 +133,34 @@ says  "it names the step that belongs to the other job" "./scripts/not-the-job.s
       "$LAB/ok.yml" "$LAB/wrongjob.sh"
 
 echo ""
+echo "== a setup step is exempt only when declared, and a declaration cannot go stale"
+mk_setup_workflow() { # file: a multi-line install step, then the three checks
+  mk_workflow "$1" "./a.sh --list" "./a.sh --skip 'x'" "./b.sh"
+  python3 - "$1" <<'PYS'
+import sys
+p = sys.argv[1]; s = open(p).read()
+s = s.replace("      - name: step 1\n", "      - name: install the tool\n        run: |\n          set -euo pipefail\n          npm ci --ignore-scripts\n      - name: step 1\n", 1)
+open(p, "w").write(s)
+PYS
+}
+mk_setup_script() { # file, declared setup name, steps...
+  local f="$1" decl="$2"; shift 2
+  mk_script "$f" "$@"
+  python3 - "$f" "$decl" <<'PYS'
+import sys
+p, decl = sys.argv[1], sys.argv[2]; s = open(p).read()
+s = s.replace("#!/usr/bin/env bash\n", "#!/usr/bin/env bash\nif [ \"${1:-}\" = \"--setup\" ]; then printf '%s\\n' \"" + decl + "\"; exit 0; fi\n", 1)
+open(p, "w").write(s)
+PYS
+}
+mk_setup_workflow "$LAB/setup.yml"
+mk_setup_script "$LAB/setup-ok.sh" "install the tool" "./a.sh --list" "./a.sh --skip 'x'" "./b.sh"
+probe "a declared setup step is not demanded of the mirror" 0 "$LAB/setup.yml" "$LAB/setup-ok.sh"
+probe "the same step UNDECLARED still fails" 1 "$LAB/setup.yml" "$LAB/ok.sh"
+mk_setup_script "$LAB/setup-stale.sh" "a step that was removed" "./a.sh --list" "./a.sh --skip 'x'" "./b.sh"
+probe "a declared setup step the job does not have fails" 1 "$LAB/ok.yml" "$LAB/setup-stale.sh"
+says  "it names the stale declaration" "a step that was removed" "$LAB/ok.yml" "$LAB/setup-stale.sh"
+
+echo ""
 echo "  $PASS PASS / $FAIL FAIL"
 [ "$FAIL" -eq 0 ] || exit 1
