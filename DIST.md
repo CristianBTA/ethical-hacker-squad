@@ -1,6 +1,6 @@
 # Distribution build
 
-Built by `scripts/dist/build.sh` from commit `3fde432b2427db8b071610d333bc6f0651e102b2` of
+Built by `scripts/dist/build.sh` from commit `4e7b40ed22b3c638c712cf74ba81ff9693f8ac02` of
 https://github.com/CristianAjavi/ethical-hacker-squad. This branch holds only
 what the plugin reads at run time; the bench, the evals, the gates that guard the
 repository and their fixtures live on the source branch.
