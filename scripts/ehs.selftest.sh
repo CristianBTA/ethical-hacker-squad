@@ -17,7 +17,7 @@ check() {
   if [ "$rc" -ne "$want_rc" ]; then
     ok=1
   fi
-  if [ -n "$needle" ] && ! echo "$out" | grep -q "$needle"; then
+  if [ -n "$needle" ] && ! grep -q "$needle" <<<"$out"; then
     ok=1
   fi
 
@@ -144,7 +144,7 @@ check "cost-names-the-subagent" "$EHS cost --session sid-1 --projects-dir $TMPD/
 check "cost-without-a-transcript-is-rc-2" "$EHS cost --session nope --projects-dir $TMPD/projects" 2 "no transcript"
 
 echo
-echo "Summary: $pass ok, $fail failures"
+echo "Summary: $pass passed, $fail failed"
 [ "$fail" -gt 0 ] && { echo "Result: FAILED."; exit 1; }
 echo "Result: OK. scripts/ehs CLI passes all tests."
 exit 0
