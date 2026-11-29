@@ -58,7 +58,7 @@ probe() { # name, expected_rc, workflow, script, [job]
   # cap PLUS zero findings, which is what separates a capped pass from a 2 the
   # blind-spot cases below produce by breaking the measurement outright.
   if [ "$want" = "0" ]; then
-    if [ "$rc" = "2" ] && ! printf '%s\n' "$out" | grep -q '^FAIL'; then
+    if [ "$rc" = "2" ] && ! grep -q '^FAIL' <<<"$out"; then
       printf '  PASS  %-58s rc=2 (capped, and it found nothing)\n' "$name"; PASS=$((PASS+1)); return
     fi
   elif [ "$rc" = "$want" ]; then
@@ -72,7 +72,7 @@ probe() { # name, expected_rc, workflow, script, [job]
 says() { # name, needle, workflow, script
   local out
   out=$(GATE_SELFTEST=0 "$GATE" --workflow "$3" --script "$4" 2>&1)
-  if printf '%s' "$out" | grep -qF "$2"; then
+  if grep -qF -- "$2" <<<"$out"; then
     printf '  PASS  %-58s\n' "$1"; PASS=$((PASS+1))
   else
     printf '  FAIL  %-58s (never said %s)\n' "$1" "$2"; FAIL=$((FAIL+1))
@@ -163,4 +163,6 @@ says  "it names the stale declaration" "a step that was removed" "$LAB/ok.yml" "
 
 echo ""
 echo "  $PASS PASS / $FAIL FAIL"
+# The form gate-declared-case-counts reads; the line above is the one a person reads.
+echo "$PASS passed, $FAIL failed"
 [ "$FAIL" -eq 0 ] || exit 1
