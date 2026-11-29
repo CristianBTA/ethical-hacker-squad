@@ -23,6 +23,8 @@ Changes from an adversarial review of the whole repository (2026-10-15), whose v
 - **Issue #17** (#138): package installs in workflows carry `--ignore-scripts`, enforced by `gate-workflow-hardening.sh`.
 - **The required `gates` check failed on every pull request once the runners moved to Python 3.14 and bash 5** (#149): the P-06 reproduction probe read the runtime's `data` tar filter as the code refusing the entry, and a governance test meant to remove only `jq` removed `dirname` too. With a newer pinned CLI (#147, which closes two high advisories) `gate-plugin-version.sh` counted the CLI's plugin-directory and inventory sections as warnings; it now counts a bullet only inside a manifest warning or error section.
 - **Assertions in the debt battery** (#151) read here-strings instead of pipes into `grep -q`.
+- **The governance test double modelled a GitHub that returns two of five `security_and_analysis` keys** (#91), so eighteen cases were UNMEASURABLE for a reason none of them tests; it now serves the declared key set, and sections 6b and 6c are each driven red.
+- **`docs/gate-requirements.md` said one of CI's two runners was everything** (#91): `run-all.sh` without `run-batteries.sh`.
 
 ### Added
 
@@ -32,6 +34,8 @@ Changes from an adversarial review of the whole repository (2026-10-15), whose v
 - **`evals/`** (#131): `claude plugin eval` cases that score the installed product against the model alone and against `/security-review`, on a synthetic app with nine planted defects.
 - **`scripts/ehs prescan`, `compare` and `cost`** (#136): deterministic leads keyed to procedures, findings matched across runs with expiring suppressions, and the tokens a session spent per agent.
 - **A pull-request mode** (#137): `docs/github-action.md` and a workflow to copy.
+- **`scripts/verify.sh`** (#91) runs what CI's `gates` job runs, in its order; `gate-verify-mirror.sh` keeps it a mirror in both directions.
+- **Repository settings nobody had declared** (#91): `dependabot_security_updates` (disabled on purpose: a bot bump under `bench/cases/**` edits an answer key), `secret_scanning_non_provider_patterns` and `secret_scanning_validity_checks` are now decisions with reasons in `scripts/gh/governance.json`; `apply-governance.sh` §6c compares the keys the API returns against the declared ones in both directions, and `gate-governance-contract.sh` fails on a declared field nothing compares.
 - **`scripts/ehs debt`** (#148): deterministic probes for the security debt AI-assisted apps leave most often, a ledger in the target (`.ehs/debt.json`: open, closed, regression_detected, and "could not check" kept apart from "nothing seen"), and a scope guard enforced in code — local targets only, secrets and rows never printed, the one network probe behind an ownership attestation. Kept probe by probe on a precision bar fixed before measuring; `docs/vibe-debt-next-step.md` §9 has the three rounds, every discard and what it misses, and `docs/acceptable-use.md` what is enforced and what is not. Measured afterwards (#150): the report does not measurably help a model close the debt (35/43 alone, 36/43 with it).
 
 ### Changed
