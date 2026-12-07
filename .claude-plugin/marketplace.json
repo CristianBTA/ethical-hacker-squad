@@ -17,7 +17,7 @@
       "source": {
         "source": "github",
         "repo": "CristianAjavi/ethical-hacker-squad",
-        "ref": "dist"
+        "ref": "dist-stable"
       }
     }
   ]
