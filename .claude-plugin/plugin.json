@@ -29,5 +29,6 @@
     "prompt-injection",
     "subagents",
     "skill"
-  ]
+  ],
+  "version": "0.1.0"
 }
